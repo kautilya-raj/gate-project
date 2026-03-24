@@ -48,6 +48,7 @@
       <div class="topbar-logo-text">Parakram <span>GATE</span></div>
     </div>
     <div class="topbar-right">
+      <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd>⌘K</kbd></button>
       <div class="user-pill" id="userPill">
         <div class="user-av" id="userAv">K</div>
         <span class="user-name" id="userName">Kautilya</span>
@@ -78,6 +79,7 @@
       <span class="active">Parakram GATE 2026</span>
     </div>
     <div class="topbar-right">
+      <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd>⌘K</kbd></button>
       <div class="user-pill">
         <div class="user-av" id="userAv2">K</div>
         <span class="user-name" id="userName2">Kautilya</span>
@@ -109,6 +111,7 @@
       <span class="active" id="lecPageSubject">COA</span>
     </div>
     <div class="topbar-right">
+      <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd>⌘K</kbd></button>
       <div class="user-pill">
         <div class="user-av" id="userAv3">K</div>
         <span class="user-name" id="userName3">Kautilya</span>
@@ -158,6 +161,7 @@
       <span class="active" id="playerLectureCrumb">Lecture</span>
     </div>
     <div class="topbar-right">
+      <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd>⌘K</kbd></button>
       <div class="user-pill">
         <div class="user-av" id="userAv4">K</div>
         <span class="user-name" id="userName4">Kautilya</span>
@@ -169,8 +173,6 @@
     <!-- Video -->
     <div class="player-left">
       <div class="video-wrap" id="videoWrap">
-        <!-- Hidden iframe for cookie warm-up -->
-        <iframe id="vpCookieFrame" style="display:none" tabindex="-1"></iframe>
         <!-- Loading overlay -->
         <div class="vp-loading" id="vpLoading">
           <div class="vp-spin"></div>
@@ -180,16 +182,22 @@
             <div class="vp-progress-label" id="vpProgressLabel">Buffering…</div>
           </div>
         </div>
-        <!-- Error overlay -->
+        <!-- Error / Download-to-Play overlay -->
         <div class="vp-error hidden" id="vpError">
-          <div class="vp-error-icon">⚠️</div>
-          <div class="vp-error-title" id="vpErrorTitle">Video failed to load</div>
-          <div class="vp-error-sub" id="vpErrorSub">The video may be unavailable or loading slowly.</div>
+          <div class="vp-error-icon" id="vpErrorIcon">⚠️</div>
+          <div class="vp-error-title" id="vpErrorTitle">Video can't stream directly</div>
+          <div class="vp-error-sub" id="vpErrorSub">Google Drive hasn't processed this file yet, but you can still watch it.</div>
           <div class="vp-error-actions">
-            <button class="vp-retry-btn" onclick="vpRetry()">🔄 Retry</button>
-            <button class="vp-retry-btn" onclick="vpForceDriveViewer()" style="background:var(--green)">📺 Drive Viewer</button>
-            <button class="vp-retry-btn outline" onclick="vpDownloadAndPlay()">⬇ Download &amp; Play</button>
+            <button class="vp-retry-btn" onclick="vpRetry()">🔄 Retry Stream</button>
+            <button class="vp-retry-btn" onclick="vpDownloadFile()" style="background:var(--green)">📥 Download Video</button>
             <button class="vp-retry-btn outline" onclick="vpOpenDrive()">↗ Open in Drive</button>
+          </div>
+          <div class="vp-local-play">
+            <div class="vp-local-divider">Already downloaded? Play it here:</div>
+            <label class="vp-file-picker" id="vpFilePicker">
+              <input type="file" accept="video/*" onchange="vpPlayLocalFile(event)" style="display:none"/>
+              📂 Select downloaded video file
+            </label>
           </div>
         </div>
         <!-- HTML5 Video (primary — direct stream) -->

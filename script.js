@@ -241,41 +241,51 @@ function vpTryNextUrl(fileId) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// IFRAME FALLBACK (last resort)
+// FALLBACK — Skip iframe entirely, show download + local play
 // ─────────────────────────────────────────────────────────────
+// The iframe embed shows "unable to process" for the same files
+// that fail streaming. So instead of showing that useless error,
+// we show a clean download screen with a local file picker.
+
 function vpLoadIframe(fileId) {
+  // Don't actually load iframe — go straight to download screen
   const videoEl = document.getElementById('videoPlayer');
   const iframe  = document.getElementById('videoFrame');
-  if (!iframe) return;
+
+  vpCurrentMode = 'download';
+  if (videoEl) { videoEl.style.display = 'none'; videoEl.pause(); videoEl.removeAttribute('src'); }
+  if (iframe)  { iframe.style.display = 'none'; iframe.src = ''; }
+
+  vpHideProgressBar();
+  vpShowError(
+    'Video can\'t stream directly',
+    'Google Drive hasn\'t processed this file for streaming yet. Download it and play it right here — or open in Drive.'
+  );
+}
+
+function vpTryIframe() {
+  // Force-load the actual iframe embed (user explicitly asked)
+  if (!vpCurrentDriveId) return;
+  vpCleanup();
+
+  const videoEl = document.getElementById('videoPlayer');
+  const iframe  = document.getElementById('videoFrame');
 
   vpCurrentMode = 'iframe';
-  videoEl.style.display = 'none';
-  videoEl.pause();
-  videoEl.removeAttribute('src');
-
+  if (videoEl) { videoEl.style.display = 'none'; }
   iframe.style.display = 'block';
   iframe.style.opacity = '0';
 
   vpShowLoading('Loading Google Drive player…');
-  vpHideProgressBar();
-
-  iframe.src = driveEmbed(fileId);
+  iframe.src = driveEmbed(vpCurrentDriveId);
 
   vpLoadTimer = setTimeout(() => {
+    // Even the iframe timed out
     vpShowError(
       'Video unavailable',
-      'All streaming methods failed. Try downloading the file and playing it locally, or open in Google Drive.',
-      true
+      'Google Drive cannot serve this video right now. Download it and play locally.'
     );
   }, VP_IFRAME_TIMEOUT);
-}
-
-function vpTryIframe() {
-  if (vpCurrentDriveId) {
-    vpCleanup();
-    vpShowLoading('Switching to embedded player…');
-    setTimeout(() => vpLoadIframe(vpCurrentDriveId), 200);
-  }
 }
 
 function vpOnIframeLoad() {
@@ -287,6 +297,53 @@ function vpOnIframeLoad() {
   if (loading) loading.classList.add('hidden');
   if (errorEl) errorEl.classList.add('hidden');
   vpSetModeBadge('EMBED');
+}
+
+// ─────────────────────────────────────────────────────────────
+// LOCAL FILE PLAYBACK — Play a downloaded video in the player
+// ─────────────────────────────────────────────────────────────
+function vpPlayLocalFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  // Verify it's a video
+  if (!file.type.startsWith('video/')) {
+    showToast('⚠️ Please select a video file');
+    return;
+  }
+
+  const videoEl = document.getElementById('videoPlayer');
+  const iframe  = document.getElementById('videoFrame');
+  if (!videoEl) return;
+
+  // Hide everything else
+  if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
+  videoEl.style.display = 'block';
+
+  // Create blob URL from local file
+  const blobUrl = URL.createObjectURL(file);
+  videoEl.src = blobUrl;
+  videoEl.load();
+
+  vpShowLoading('Loading local file…');
+
+  videoEl.addEventListener('canplay', function onReady() {
+    videoEl.removeEventListener('canplay', onReady);
+    vpHideOverlays();
+    vpSetModeBadge('LOCAL');
+    vpCurrentMode = 'local';
+    videoEl.play().catch(() => {});
+    showToast('▶️ Playing: ' + file.name);
+  }, { once: true });
+
+  videoEl.addEventListener('error', function onErr() {
+    videoEl.removeEventListener('error', onErr);
+    URL.revokeObjectURL(blobUrl);
+    vpShowError(
+      'Can\'t play this file',
+      'The file format may not be supported by your browser. Try opening it in VLC or another player.'
+    );
+  }, { once: true });
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -320,19 +377,18 @@ function vpHideOverlays() {
   vpHideProgressBar();
 }
 
-function vpShowError(title, msg, showDownload) {
+function vpShowError(title, msg) {
   clearTimeout(vpLoadTimer);
   vpHideProgressBar();
   const loading  = document.getElementById('vpLoading');
   const errorEl  = document.getElementById('vpError');
+  const errIcon  = document.getElementById('vpErrorIcon');
   const errTitle = document.getElementById('vpErrorTitle');
   const errSub   = document.getElementById('vpErrorSub');
-  const dlBtn    = document.getElementById('vpDownloadBtn');
   if (loading)  loading.classList.add('hidden');
   if (errorEl)  errorEl.classList.remove('hidden');
   if (errTitle) errTitle.textContent = title || 'Video failed to load';
   if (errSub)   errSub.textContent   = msg || 'The video may be unavailable.';
-  if (dlBtn)    dlBtn.style.display  = showDownload ? 'inline-flex' : 'none';
 }
 
 function vpShowProgressBar(label) {
@@ -360,8 +416,8 @@ function vpSetModeBadge(text) {
   const badge = document.getElementById('vpModeBadge');
   if (badge) {
     badge.textContent = text;
-    badge.className = 'vp-mode-badge' +
-      (text === 'EMBED' ? ' embed' : ' direct');
+    // .embed = orange, default = blue
+    badge.className = 'vp-mode-badge' + (text === 'EMBED' ? ' embed' : '');
   }
 }
 
