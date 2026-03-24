@@ -1,8 +1,11 @@
 import gradio as gr
 
-with open("index.html", "r", encoding="utf-8") as f:
-    html_content = f.read()
+def load_html():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return f.read()
 
-demo = gr.HTML(html_content)
+with gr.Blocks() as demo:
+    gr.HTML(load_html())
 
-demo.launch()
+if __name__ == "__main__":
+    demo.launch(server_name="0.0.0.0", server_port=7860)
