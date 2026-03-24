@@ -1,11 +1,17 @@
 import gradio as gr
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-def load_html():
-    with open("index.html", "r", encoding="utf-8") as f:
-        return f.read()
+app = FastAPI()
+
+# Mount current directory as static
+app.mount("/", StaticFiles(directory=".", html=True), name="static")
 
 with gr.Blocks() as demo:
-    gr.HTML(load_html())
+    gr.HTML("<iframe src='/' width='100%' height='1000px'></iframe>")
+
+app = gr.mount_gradio_app(app, demo, path="/")
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=7860)
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=7860)
