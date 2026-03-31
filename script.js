@@ -243,49 +243,41 @@ function vpTryNextUrl(fileId) {
 // ─────────────────────────────────────────────────────────────
 // FALLBACK — Skip iframe entirely, show download + local play
 // ─────────────────────────────────────────────────────────────
-// The iframe embed shows "unable to process" for the same files
-// that fail streaming. So instead of showing that useless error,
-// we show a clean download screen with a local file picker.
-
+// IFRAME FALLBACK (last resort)
+// ─────────────────────────────────────────────────────────────
 function vpLoadIframe(fileId) {
-  // Don't actually load iframe — go straight to download screen
   const videoEl = document.getElementById('videoPlayer');
   const iframe  = document.getElementById('videoFrame');
-
-  vpCurrentMode = 'download';
-  if (videoEl) { videoEl.style.display = 'none'; videoEl.pause(); videoEl.removeAttribute('src'); }
-  if (iframe)  { iframe.style.display = 'none'; iframe.src = ''; }
-
-  vpHideProgressBar();
-  vpShowError(
-    'Video can\'t stream directly',
-    'Google Drive hasn\'t processed this file for streaming yet. Download it and play it right here — or open in Drive.'
-  );
-}
-
-function vpTryIframe() {
-  // Force-load the actual iframe embed (user explicitly asked)
-  if (!vpCurrentDriveId) return;
-  vpCleanup();
-
-  const videoEl = document.getElementById('videoPlayer');
-  const iframe  = document.getElementById('videoFrame');
+  if (!iframe) return;
 
   vpCurrentMode = 'iframe';
-  if (videoEl) { videoEl.style.display = 'none'; }
+  videoEl.style.display = 'none';
+  videoEl.pause();
+  videoEl.removeAttribute('src');
+
   iframe.style.display = 'block';
   iframe.style.opacity = '0';
 
   vpShowLoading('Loading Google Drive player…');
-  iframe.src = driveEmbed(vpCurrentDriveId);
+  vpHideProgressBar();
+
+  iframe.src = driveEmbed(fileId);
 
   vpLoadTimer = setTimeout(() => {
-    // Even the iframe timed out
     vpShowError(
       'Video unavailable',
-      'Google Drive cannot serve this video right now. Download it and play locally.'
+      'All streaming methods failed. Try downloading the file and playing it locally, or open in Google Drive.',
+      true
     );
   }, VP_IFRAME_TIMEOUT);
+}
+
+function vpTryIframe() {
+  if (vpCurrentDriveId) {
+    vpCleanup();
+    vpShowLoading('Switching to embedded player…');
+    setTimeout(() => vpLoadIframe(vpCurrentDriveId), 200);
+  }
 }
 
 function vpOnIframeLoad() {
@@ -297,53 +289,6 @@ function vpOnIframeLoad() {
   if (loading) loading.classList.add('hidden');
   if (errorEl) errorEl.classList.add('hidden');
   vpSetModeBadge('EMBED');
-}
-
-// ─────────────────────────────────────────────────────────────
-// LOCAL FILE PLAYBACK — Play a downloaded video in the player
-// ─────────────────────────────────────────────────────────────
-function vpPlayLocalFile(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  // Verify it's a video
-  if (!file.type.startsWith('video/')) {
-    showToast('⚠️ Please select a video file');
-    return;
-  }
-
-  const videoEl = document.getElementById('videoPlayer');
-  const iframe  = document.getElementById('videoFrame');
-  if (!videoEl) return;
-
-  // Hide everything else
-  if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
-  videoEl.style.display = 'block';
-
-  // Create blob URL from local file
-  const blobUrl = URL.createObjectURL(file);
-  videoEl.src = blobUrl;
-  videoEl.load();
-
-  vpShowLoading('Loading local file…');
-
-  videoEl.addEventListener('canplay', function onReady() {
-    videoEl.removeEventListener('canplay', onReady);
-    vpHideOverlays();
-    vpSetModeBadge('LOCAL');
-    vpCurrentMode = 'local';
-    videoEl.play().catch(() => {});
-    showToast('▶️ Playing: ' + file.name);
-  }, { once: true });
-
-  videoEl.addEventListener('error', function onErr() {
-    videoEl.removeEventListener('error', onErr);
-    URL.revokeObjectURL(blobUrl);
-    vpShowError(
-      'Can\'t play this file',
-      'The file format may not be supported by your browser. Try opening it in VLC or another player.'
-    );
-  }, { once: true });
 }
 
 // ─────────────────────────────────────────────────────────────
