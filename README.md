@@ -1,5 +1,5 @@
 ---
-title: Gate
+title: Online Learning Platform
 emoji: 📈
 colorFrom: blue
 colorTo: yellow

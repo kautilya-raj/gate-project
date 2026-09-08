@@ -3,39 +3,59 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>GATE 2026</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('olp_theme');
+    var theme = saved === 'light' || saved === 'dark' ? saved
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {}
+})();
+</script>
+<title>Online Learning Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<div class="cursor-glow" id="cursorGlow"></div>
 
 <!-- ══════════════════════════════════
      LOGIN PAGE
 ══════════════════════════════════ -->
 <div id="loginPage" class="page active">
+  <button class="theme-toggle theme-toggle-login" onclick="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
+    <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+  </button>
   <div class="login-bg"></div>
   <div class="login-grid"></div>
-  <div class="login-orbs">
-    <div class="login-orb orb-1"></div>
-    <div class="login-orb orb-2"></div>
-    <div class="login-orb orb-3"></div>
-  </div>
-  <div class="login-card">
-    <div class="login-logo">
-      <div class="login-logo-icon">KRTK</div>
+  <div class="hero-wrap">
+    <div class="hero-left">
+      <div class="login-eyebrow eyebrow"><span class="blip"></span>Online Learning Platform</div>
+      <h1 class="hero-title">Master CS &amp; IT,<br>one chapter at a time.</h1>
+      <p class="hero-sub">Video lectures, notes and DPPs for every subject — organised, tracked, and ready whenever you are.</p>
+      <div class="hero-cta-row">
+        <button class="continue-btn" onclick="login()">
+          <span class="continue-btn-text">Enter Dashboard</span>
+          <span class="continue-btn-arrow">→</span>
+        </button>
+        <div class="login-status"><span class="blip"></span>19 subjects indexed and ready</div>
+      </div>
+      <div class="login-features">
+        <div class="login-feat"><span class="login-feat-dot" style="background:var(--accent)"></span>19 Subjects</div>
+        <div class="login-feat"><span class="login-feat-dot" style="background:var(--green)"></span>Video Lectures</div>
+        <div class="login-feat"><span class="login-feat-dot" style="background:var(--orange)"></span>DPP &amp; Notes</div>
+      </div>
     </div>
-    <div class="login-title">GATE <span class="login-year">2026</span></div>
-    <div class="login-sub">Your complete CS &amp; IT preparation — lectures, notes &amp; practice, all in one place.</div>
-
-    <button class="continue-btn" onclick="login()">
-      <span class="continue-btn-text">Enter Dashboard</span>
-      <span class="continue-btn-arrow">→</span>
-    </button>
-
-    <div class="login-features">
-      <div class="login-feat"><span class="login-feat-dot" style="background:var(--accent)"></span>19 Subjects</div>
-      <div class="login-feat"><span class="login-feat-dot" style="background:var(--green)"></span>Video Lectures</div>
-      <div class="login-feat"><span class="login-feat-dot" style="background:var(--orange)"></span>DPP &amp; Notes</div>
+    <div class="hero-right">
+      <div class="hero-dial" id="heroDial" tabindex="0" role="button" aria-label="Interactive animated dial — hover or touch to play with it, press to change the pattern">
+        <div class="hero-ring"></div>
+        <div class="hero-ticks"></div>
+        <div class="hero-ring-glare"></div>
+        <div class="hero-orbit" id="heroOrbit"></div>
+        <div class="hero-wave" id="heroWave"></div>
+      </div>
+      <div class="hero-dial-hint" id="heroDialHint">Hover or touch the dial · tap to reshape it</div>
     </div>
   </div>
 </div>
@@ -47,9 +67,12 @@
   <header class="topbar">
     <div class="topbar-logo" onclick="goTo('batches')">
       <div class="topbar-logo-icon">KRTK</div>
-      <div class="topbar-logo-text">GATE <span>2026</span></div>
+      <div class="topbar-logo-text">Online <span>Learning</span></div>
     </div>
     <div class="topbar-right">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
       <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd class="search-kbd">Ctrl+K</kbd></button>
       <div class="user-pill" id="userPill">
         <div class="user-av" id="userAv">K</div>
@@ -61,6 +84,12 @@
   <div class="batches-body">
     <div class="page-heading">My Batches</div>
     <div class="page-sub">Select a batch to access lectures, notes and DPPs</div>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-seg"><span class="ticker-dot"></span>CS &amp; IT core<span class="ticker-dot"></span><b>19</b> subjects mapped<span class="ticker-dot"></span>Lectures, notes &amp; DPPs in one place<span class="ticker-dot"></span>Progress saved on this device<span class="ticker-dot"></span>Built for consistent revision</div>
+        <div class="ticker-seg"><span class="ticker-dot"></span>CS &amp; IT core<span class="ticker-dot"></span><b>19</b> subjects mapped<span class="ticker-dot"></span>Lectures, notes &amp; DPPs in one place<span class="ticker-dot"></span>Progress saved on this device<span class="ticker-dot"></span>Built for consistent revision</div>
+      </div>
+    </div>
     <div class="batch-grid" id="batchGrid"></div>
   </div>
 </div>
@@ -72,15 +101,18 @@
   <header class="topbar">
     <div class="topbar-logo" onclick="goTo('batches')">
       <div class="topbar-logo-icon">KRTK</div>
-      <div class="topbar-logo-text">GATE <span>2026</span></div>
+      <div class="topbar-logo-text">Online <span>Learning</span></div>
     </div>
     <div class="topbar-breadcrumb">
       <span class="sep">/</span>
       <span onclick="goTo('batches')" style="cursor:pointer">Batches</span>
       <span class="sep">/</span>
-      <span class="active">GATE 2026</span>
+      <span class="active">CS &amp; IT Course</span>
     </div>
     <div class="topbar-right">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
       <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd class="search-kbd">Ctrl+K</kbd></button>
       <div class="user-pill">
         <div class="user-av" id="userAv2">K</div>
@@ -90,7 +122,7 @@
     </div>
   </header>
   <div class="subjects-body">
-    <div class="page-heading" style="margin-bottom:4px">GATE 2026</div>
+    <div class="page-heading" style="margin-bottom:4px">CS &amp; IT Course</div>
     <div class="page-sub" style="margin-bottom:20px">Choose a subject to start studying</div>
     <div class="stats-bar" id="statsBar"></div>
     <div class="subjects-grid" id="subjectsGrid"></div>
@@ -104,7 +136,7 @@
   <header class="topbar">
     <div class="topbar-logo" onclick="goTo('batches')">
       <div class="topbar-logo-icon">KRTK</div>
-      <div class="topbar-logo-text">GATE <span>2026</span></div>
+      <div class="topbar-logo-text">Online <span>Learning</span></div>
     </div>
     <div class="topbar-breadcrumb">
       <span class="sep">/</span>
@@ -113,6 +145,9 @@
       <span class="active" id="lecPageSubject">COA</span>
     </div>
     <div class="topbar-right">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
       <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd class="search-kbd">Ctrl+K</kbd></button>
       <div class="user-pill">
         <div class="user-av" id="userAv3">K</div>
@@ -152,7 +187,7 @@
   <header class="topbar">
     <div class="topbar-logo" onclick="goTo('batches')">
       <div class="topbar-logo-icon">KRTK</div>
-      <div class="topbar-logo-text">GATE <span>2026</span></div>
+      <div class="topbar-logo-text">Online <span>Learning</span></div>
     </div>
     <div class="topbar-breadcrumb">
       <span class="sep">/</span>
@@ -163,6 +198,9 @@
       <span class="active" id="playerLectureCrumb">Lecture</span>
     </div>
     <div class="topbar-right">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+      </button>
       <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 <span class="search-btn-label">Search</span> <kbd class="search-kbd">Ctrl+K</kbd></button>
       <div class="user-pill">
         <div class="user-av" id="userAv4">K</div>
@@ -191,7 +229,7 @@
           <div class="vp-error-sub" id="vpErrorSub">Google Drive hasn't processed this file yet, but you can still watch it.</div>
           <div class="vp-error-actions">
             <button class="vp-retry-btn" onclick="vpRetry()">🔄 Retry Stream</button>
-            <button class="vp-retry-btn" onclick="vpDownloadFile()" style="background:var(--green)">📥 Download Video</button>
+            <button class="vp-retry-btn download" onclick="vpDownloadFile()">📥 Download Video</button>
             <button class="vp-retry-btn outline" onclick="vpOpenDrive()">↗ Open in Drive</button>
           </div>
           <div class="vp-local-play">
@@ -284,6 +322,10 @@
   </div>
 </div>
 
-<script src="./script.js" defer></script> 
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js" defer></script>
+<script src="./script.js" defer></script>
+<script src="./router.js" defer></script>
+<script src="./theme.js" defer></script>
+<script src="./animations.js" defer></script>
 </body>
 </html>
