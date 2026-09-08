@@ -2,7 +2,10 @@ import gradio as gr
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-app = FastAPI()
+# docs_url/redoc_url/openapi_url disabled — this app only serves static
+# files, so there's no reason to expose FastAPI's auto-generated API
+# explorer or schema publicly.
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 # Mount current directory as static
 app.mount("/", StaticFiles(directory=".", html=True), name="static")
