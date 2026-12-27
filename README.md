@@ -1,20 +1,93 @@
+# GATE — Self Study Tracker
+
+![Project Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+
+## Overview
+
+GATE is a personalized self-study platform designed to
+provide an immersive and interactive learning experience
+for GATE aspirants.
+
+The project combines video-driven interfaces, modern
+web technologies, and a dedicated study environment
+to make exam preparation more engaging and organized.
+
+## Live Demo
+
+[Launch GATE Study Tracker](https://kautilya-raj-gate.hf.space)
+
+## Highlights
+
+- Immersive video-based user interface
+- Interactive learning environment
+- Modern study dashboard
+- Smooth visual transitions
+- Dedicated media playback system
+- Self-study and GATE preparation
+- Cloud deployment on Hugging Face Spaces
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| HTML5 | Application structure |
+| CSS3 | Styling and visual effects |
+| JavaScript | Interactivity and application logic |
+| Python | Application backend |
+| Git LFS | Large media file management |
+| Hugging Face | Cloud hosting |
+| GitHub | Version control |
+
+## Getting Started
+
+### Prerequisites
+
+- Git
+- Git LFS
+- Python 3.x
+- Modern web browser
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/kautilya-raj/gate-project.git
+cd gate-project
+```
+
+### Download Media Assets
+
+```bash
+git lfs install
+git lfs pull
+```
+
+### Run the Application
+
+```bash
+python app.py
+```
+
+## Future Roadmap
+
+- [ ] AI-powered study assistant
+- [ ] Personalized study planner
+- [ ] Subject-wise performance analytics
+- [ ] Mock test integration
+- [ ] Previous year question tracking
+- [ ] Advanced progress visualization
+
+## Developer
+
+**Kautilya Raj**
+
+[![GitHub](https://img.shields.io/badge/GitHub-kautilya--raj-181717?style=for-the-badge&logo=github)](https://github.com/kautilya-raj)
+
 ---
-title: Online Learning Platform
-emoji: 📈
-colorFrom: blue
-colorTo: yellow
-sdk: gradio
-sdk_version: 6.9.0
-app_file: app.py
-pinned: false
----
 
-# GATE Studio
-
-Open `index.html` in a modern browser or run the existing Space app with `python app.py` and visit `http://localhost:7860`. Keep the `assets` directory beside the HTML and JavaScript files.
-
-- On Home, select a subject with the cards or arrow keys. Scroll to move through the background film or drag the timeline to pause on a frame. Sound effects are off by default.
-- Choose **Interactive demo** for a self-contained, silent 32-second binary lesson. The video pauses at 0:11 and 0:29. Choose an answer and press **Continue video**. Select a timestamp in Notes to seek.
-- Use **Ctrl+K** or **Cmd+K** to find lectures by name, chapter or abbreviation. Open **Files** in the player for the original class notes and practice materials.
-- Direct streams and local video files support synchronized notes, resume positions and a subject review at 75% of playback. The review question is shared across each subject. Drive embeds keep their own playback controls, so timestamps must be entered manually and quizzes are available in the Quiz tab. If a Drive link fails, **Local video** plays a copy you select without uploading it.
-- Completion, personal notes and playback positions live in browser storage for the current site. Local previews and deployed sites have separate storage. Existing completion data uses the same `parakram_progress` key.
+<p align="center">
+  Built for focused learning and smarter GATE preparation.
+</p>
